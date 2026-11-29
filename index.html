@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Reha & Mobilität</title>
+    <meta name="theme-color" content="#090d16">
+    <!-- Als App auf dem Startbildschirm: ohne Adressleiste -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Reha">
+    <meta name="referrer" content="no-referrer">
+    <style>
+        html, body { margin: 0; height: 100%; background: #090d16; overflow: hidden; }
+        iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+        #hinweis {
+            display: none; position: fixed; left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom));
+            padding: 1rem; border-radius: 12px; background: #1e293b; color: #e2e8f0;
+            font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 10;
+        }
+        #hinweis a { color: #60a5fa; }
+        #hinweis button { float: right; background: none; border: 0; color: #94a3b8; font-size: 18px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <!--
+        Hier die /exec-URL der Web-App eintragen
+        (Apps Script: Bereitstellen → Bereitstellungen verwalten → Web-App-URL kopieren).
+        Die URL ist kein Geheimnis: Die Bereitstellung steht auf "Nur ich", ohne dein
+        Google-Konto kommt niemand an die Daten.
+    -->
+    <iframe id="app"
+            title="Reha & Mobilität Tracker"
+            src="https://script.google.com/macros/s/DEINE_DEPLOYMENT_ID/exec"
+            allow="clipboard-write; fullscreen"></iframe>
+
+    <div id="hinweis" role="alert">
+        <button type="button" aria-label="Hinweis schließen" onclick="this.parentNode.style.display='none'">✕</button>
+        Die App lädt nicht? Meist blockiert der Browser die Google-Anmeldung im Rahmen
+        (z.&nbsp;B. Safari auf dem iPhone).<br>
+        <a id="direkt" href="#" target="_top">App direkt öffnen</a> (dann mit blauem Banner).
+    </div>
+
+    <script>
+        var frame = document.getElementById('app');
+        document.getElementById('direkt').href = frame.src;
+
+        var bereit = false;
+        window.addEventListener('message', function (e) {
+            // Nur Nachrichten aus der Apps-Script-Sandbox annehmen
+            if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin)) return;
+            if (e.data && e.data.type === 'rehab-hub-ready') {
+                bereit = true;
+                document.getElementById('hinweis').style.display = 'none';
+            }
+        });
+
+        // Meldet sich die App nicht innerhalb von 12 Sekunden, Hinweis mit Direktlink zeigen
+        setTimeout(function () {
+            if (!bereit) document.getElementById('hinweis').style.display = 'block';
+        }, 12000);
+    </script>
+</body>
+</html>
