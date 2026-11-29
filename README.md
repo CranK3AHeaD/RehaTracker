@@ -4,6 +4,6 @@ Rahmen-Seite für die Reha-&-Mobilität-App (Google Apps Script). Sie bettet die
 
 Adresse: https://crank3ahead.github.io/RehaTracker/
 
-Hier liegen keine Daten und keine Schlüssel. Die `/exec`-URL in `index.html` ist kein Geheimnis: Die Bereitstellung steht auf „Nur ich“, ohne das passende Google-Konto kommt niemand an die Daten.
+Hier liegen keine Daten und keine Schlüssel. Der Schlüssel steht nur im Link auf dem Startbildschirm.
 
-Der App-Code liegt im privaten Repository `rehab-hub` (Ordner `github-pages/` ist die Vorlage für diese Seite).
+Der App-Code liegt im privaten Repository `rehab-hub` (Vorlage: `github-pages/index.html`). Die Seite braucht den persönlichen Link mit `?k=…` (im Apps-Script-Editor `linkOhneBanner` ausführen).
