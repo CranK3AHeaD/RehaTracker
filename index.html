@@ -11,6 +11,12 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Reha">
     <meta name="referrer" content="no-referrer">
+    <!-- App-Symbol für Home-Bildschirm und Browser-Tab. Bewusst ohne Web-Manifest:
+         dessen start_url würde den Schlüssel ?k=… aus dem Link verlieren. -->
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
     <style>
         html, body { margin: 0; height: 100%; background: #090d16; overflow: hidden; }
         /* Rahmen über den ganzen Bildschirm, auch unter Dynamic Island und Home-Balken */
