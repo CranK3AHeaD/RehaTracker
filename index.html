@@ -17,6 +17,9 @@
     <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
     <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <!-- Verbindungen zu Google schon aufbauen, während diese Seite noch lädt -->
+    <link rel="preconnect" href="https://script.google.com">
+    <link rel="dns-prefetch" href="https://script.googleusercontent.com">
     <style>
         html, body { margin: 0; height: 100%; background: #090d16; overflow: hidden; }
         /* Rahmen über den ganzen Bildschirm, auch unter Dynamic Island und Home-Balken */
@@ -68,8 +71,22 @@
             document.getElementById('fehlt').hidden = false;
             throw new Error('Schlüssel fehlt');
         }
-        frame.src = APP_URL + '?k=' + encodeURIComponent(k);
-        document.getElementById('direkt').href = frame.src;
+        // Sichere Ränder schon vor dem Laden messen und mitschicken. Die App setzt sie
+        // dann gleich beim ersten Anzeigen, statt nachträglich zu springen.
+        // Die Nachricht unten bleibt für das Drehen des Geräts.
+        function raender() {
+            var cs = getComputedStyle(document.getElementById('safe-messung'));
+            return {
+                top: Math.round(parseFloat(cs.paddingTop) || 0),
+                right: Math.round(parseFloat(cs.paddingRight) || 0),
+                bottom: Math.round(parseFloat(cs.paddingBottom) || 0),
+                left: Math.round(parseFloat(cs.paddingLeft) || 0)
+            };
+        }
+        var r = raender();
+        frame.src = APP_URL + '?k=' + encodeURIComponent(k) +
+            '&st=' + r.top + '&sr=' + r.right + '&sb=' + r.bottom + '&sl=' + r.left;
+        document.getElementById('direkt').href = APP_URL + '?k=' + encodeURIComponent(k);
 
         var bereit = false;
         window.addEventListener('message', function (e) {
@@ -89,13 +106,10 @@
         var appFenster = null, appHerkunft = '';
         function raenderSenden() {
             if (!appFenster) return;
-            var cs = getComputedStyle(document.getElementById('safe-messung'));
+            var m = raender();
             appFenster.postMessage({
                 type: 'rehab-hub-insets',
-                top: parseFloat(cs.paddingTop) || 0,
-                right: parseFloat(cs.paddingRight) || 0,
-                bottom: parseFloat(cs.paddingBottom) || 0,
-                left: parseFloat(cs.paddingLeft) || 0
+                top: m.top, right: m.right, bottom: m.bottom, left: m.left
             }, appHerkunft);
         }
         window.addEventListener('resize', function () { setTimeout(raenderSenden, 150); });
